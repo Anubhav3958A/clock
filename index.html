@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Billionaire's Chronicle</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=IM+Fell+English:ital@0;1&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --parchment:   #f5ead6;
+  --parchment2:  #ede0c4;
+  --parchment3:  #e8d5b0;
+  --cream:       #fdf6e9;
+  --brown-deep:  #2c1a0e;
+  --brown-mid:   #5c3317;
+  --brown-warm:  #8b4513;
+  --brown-light: #a0622a;
+  --brown-pale:  #c8956b;
+  --sepia:       #704214;
+  --gold-old:    #b8860b;
+  --gold-light:  #d4a843;
+  --ink:         #1a0f07;
+  --ink2:        #3d2010;
+  --shadow:      rgba(44,26,14,0.25);
+  --shadow2:     rgba(44,26,14,0.12);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html, body {
+  width:100%; height:100%; overflow:hidden;
+  background: var(--brown-deep);
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--ink);
+}
+
+.bg-paper {
+  position:fixed; inset:0; z-index:0;
+  background:
+    radial-gradient(ellipse 120% 80% at 50% 50%, var(--cream) 0%, var(--parchment2) 40%, var(--parchment3) 70%, #d4b896 100%);
+}
+
+.bg-grain {
+  position:fixed; inset:0; z-index:1; pointer-events:none;
+  opacity:0.055;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:200px 200px;
+}
+
+.vignette {
+  position:fixed; inset:0; z-index:2; pointer-events:none;
+  background: radial-gradient(ellipse 90% 90% at 50% 50%, transparent 45%, rgba(44,26,14,0.5) 100%);
+}
+
+.stain {
+  position:fixed; border-radius:50%; pointer-events:none; z-index:1;
+  background: radial-gradient(circle, rgba(139,69,19,0.07), transparent 70%);
+}
+
+.page-border {
+  position:fixed; inset:14px; z-index:3; pointer-events:none;
+  border: 1.5px solid rgba(139,69,19,0.35);
+  box-shadow: inset 0 0 0 6px rgba(139,69,19,0.06);
+  transition: transform 0.6s ease;
+}
+.page-border-inner {
+  position:fixed; inset:22px; z-index:3; pointer-events:none;
+  border: 0.5px solid rgba(139,69,19,0.18);
+}
+
+.ornament {
+  position:fixed; z-index:4; pointer-events:none;
+  font-size:32px; line-height:1;
+  color: var(--brown-warm); opacity:0.5;
+  font-family:'IM Fell English', serif;
+}
+.orn-tl { top:5px;  left:5px;  }
+.orn-tr { top:5px;  right:5px; transform:scaleX(-1); }
+.orn-bl { bottom:5px; left:5px; transform:scaleY(-1); }
+.orn-br { bottom:5px; right:5px; transform:scale(-1,-1); }
+
+.divider {
+  display:flex; align-items:center; gap:10px;
+  color: var(--brown-warm); opacity:0.5; flex-shrink:0;
+}
+.divider::before, .divider::after {
+  content:''; flex:1; height:1px;
+  background: linear-gradient(90deg, transparent, var(--brown-warm), transparent);
+}
+.divider-glyph { font-size:0.9rem; font-family:'IM Fell English',serif; white-space:nowrap; }
+
+/* ── LAYOUT ── */
+#app {
+  position:relative; z-index:10;
+  width:100vw; height:100vh;
+  display:grid;
+  grid-template-rows: auto auto 1fr auto auto;
+  padding: clamp(28px,5vh,56px) clamp(28px,5vw,80px) clamp(18px,3.5vh,40px);
+  gap: clamp(5px,1.2vh,14px);
+  overflow:hidden;
+  align-items:center;
+}
+
+/* ── HEADER ── */
+.header {
+  text-align:center;
+  animation: revealDown 1.4s cubic-bezier(.23,1,.32,1) both;
+}
+.header-eyebrow {
+  font-family:'Cormorant Garamond', serif; font-style:italic;
+  font-size: clamp(0.5rem,1vw,0.72rem);
+  letter-spacing:0.5em; color: var(--brown-light);
+  text-transform:uppercase; margin-bottom:3px;
+}
+.header-title {
+  font-family:'Playfair Display', serif; font-weight:900;
+  font-size: clamp(1.3rem,3.8vw,3.2rem);
+  color: var(--brown-deep); letter-spacing:0.04em; line-height:1;
+  text-shadow: 1px 2px 0 rgba(255,255,255,0.45), 0 3px 10px var(--shadow);
+}
+.header-subtitle {
+  font-family:'IM Fell English', serif; font-style:italic;
+  font-size: clamp(0.6rem,1.2vw,0.92rem);
+  color: var(--brown-mid); margin-top:3px; letter-spacing:0.06em;
+}
+
+/* ── MIDDLE ── */
+.middle {
+  display:grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: clamp(14px,2.5vw,44px);
+  align-items:center; min-height:0;
+}
+
+/* ── DIGITAL ELAPSED ── */
+.elapsed-side {
+  display:flex; flex-direction:column;
+  gap: clamp(6px,1.2vh,14px); align-items:center;
+  animation: revealLeft 1.4s cubic-bezier(.23,1,.32,1) 0.25s both;
+}
+.elapsed-heading {
+  font-family:'Playfair Display', serif; font-style:italic;
+  font-size: clamp(0.72rem,1.3vw,1rem);
+  color: var(--brown-mid); letter-spacing:0.06em; text-align:center;
+}
+.digit-grid {
+  display:grid; grid-template-columns:repeat(2,1fr);
+  gap: clamp(7px,1.3vw,16px); width:100%;
+}
+.digit-block {
+  background: linear-gradient(160deg, var(--cream) 0%, var(--parchment2) 100%);
+  border:1px solid rgba(139,69,19,0.28); border-radius:6px;
+  padding: clamp(10px,2vh,24px) clamp(8px,1.5vw,18px);
+  text-align:center;
+  box-shadow: 0 3px 14px var(--shadow2), inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -1px 0 rgba(139,69,19,0.1);
+  position:relative; overflow:hidden;
+  transition: transform 0.35s, box-shadow 0.35s;
+}
+.digit-block::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.7), transparent);
+}
+.digit-block:hover { transform:translateY(-2px); box-shadow:0 8px 26px var(--shadow); }
+.digit-num {
+  font-family:'Playfair Display', serif; font-weight:900;
+  font-size: clamp(2rem,4.5vw,4.4rem);
+  color: var(--brown-deep); line-height:1;
+  text-shadow: 1px 1px 0 rgba(255,255,255,0.5);
+  letter-spacing:-0.02em; transition: color 0.15s;
+}
+.digit-num.flash { color: var(--brown-warm); }
+.digit-label {
+  font-family:'Cormorant Garamond', serif; font-style:italic;
+  font-size: clamp(0.47rem,0.85vw,0.65rem);
+  letter-spacing:0.32em; color: var(--brown-pale);
+  text-transform:uppercase; margin-top:2px;
+}
+.digit-rule {
+  position:absolute; bottom:0; left:10%; right:10%; height:1.5px;
+  background: linear-gradient(90deg, transparent, var(--gold-old), transparent);
+  opacity:0.45;
+}
+
+/* ── WRISTWATCH ── */
+.watch-center {
+  display:flex; flex-direction:column; align-items:center;
+  gap: clamp(5px,1.2vh,14px);
+}
+.watch-wrap {
+  position:relative;
+  width:  clamp(155px,21vw,300px);
+  height: clamp(155px,21vw,300px);
+  flex-shrink:0;
+  animation: pendulum 5s ease-in-out infinite;
+  transform-origin:50% 10%;
+}
+@keyframes pendulum {
+  0%,100%{transform:rotate(-1.2deg)} 50%{transform:rotate(1.2deg)}
+}
+
+/* Outer decorative bezel ring */
+.watch-bezel {
+  position:absolute; inset:-12px; border-radius:50%;
+  background: conic-gradient(
+    #c0844e 0deg,#7a3e12 45deg,#c0844e 90deg,#7a3e12 135deg,
+    #c0844e 180deg,#7a3e12 225deg,#c0844e 270deg,#7a3e12 315deg,#c0844e 360deg
+  );
+  box-shadow: 0 0 0 2px rgba(44,26,14,0.55), 0 6px 28px rgba(44,26,14,0.65), 0 1px 0 rgba(255,255,255,0.12) inset;
+}
+/* Inner metallic case */
+.watch-case {
+  position:absolute; inset:-4px; border-radius:50%;
+  background: radial-gradient(circle at 30% 25%, #dab87a 0%, #a0622a 40%, #5c3317 100%);
+  box-shadow: 0 2px 6px rgba(255,255,255,0.18) inset, 0 -2px 8px rgba(44,26,14,0.4) inset;
+}
+/* Dial face */
+.watch-dial {
+  position:absolute; inset:0; border-radius:50%; overflow:hidden;
+  background: radial-gradient(ellipse 88% 88% at 42% 38%,
+    #fefaf3 0%, #f7edda 30%, #f0e2c5 60%, #e5d2ae 85%, #d9c39a 100%);
+  box-shadow:
+    inset 0 3px 10px rgba(255,255,255,0.55),
+    inset 0 -3px 8px rgba(139,69,19,0.18),
+    0 0 0 1px rgba(139,69,19,0.22);
+}
+/* Dial inner ring engraving */
+.watch-dial::before {
+  content:''; position:absolute; inset:7%; border-radius:50%;
+  border:0.8px solid rgba(139,69,19,0.18);
+}
+.watch-dial::after {
+  content:''; position:absolute; inset:17%; border-radius:50%;
+  border:0.4px solid rgba(139,69,19,0.1);
+}
+
+.watch-svg { position:absolute; inset:0; width:100%; height:100%; }
+
+/* Crown / winder */
+.watch-crown {
+  position:absolute; top:50%; right:-18px; transform:translateY(-50%);
+  width:12px; height:24px; border-radius:3px;
+  background: linear-gradient(90deg, #9a5520, #c8956b, #8b4513);
+  box-shadow: 2px 0 5px rgba(44,26,14,0.4);
+}
+/* Lug detail lines */
+.watch-crown::before, .watch-crown::after {
+  content:''; position:absolute; left:2px; right:2px; height:1px;
+  background: rgba(255,255,255,0.25);
+}
+.watch-crown::before { top:6px; }
+.watch-crown::after  { bottom:6px; }
+
+/* Brand text */
+.watch-brand {
+  position:absolute; top:28%; left:50%; transform:translateX(-50%);
+  font-family:'Playfair Display',serif; font-style:italic;
+  font-size: clamp(0.32rem,0.65vw,0.5rem);
+  color: rgba(92,51,23,0.45); letter-spacing:0.22em;
+  text-transform:uppercase; white-space:nowrap;
+}
+/* Sub-dial digital time */
+.watch-digital {
+  position:absolute; bottom:27%; left:50%; transform:translateX(-50%);
+  font-family:'Libre Baskerville',serif;
+  font-size: clamp(0.35rem,0.7vw,0.55rem);
+  color: rgba(92,51,23,0.55); letter-spacing:0.12em; white-space:nowrap;
+}
+
+/* Center jewel */
+.watch-jewel {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:7px; height:7px; border-radius:50%; z-index:20;
+  background: radial-gradient(circle at 33% 33%, #f0d060 0%, #8b4513 100%);
+  box-shadow: 0 0 5px rgba(212,168,67,0.7), 0 1px 2px rgba(44,26,14,0.45);
+}
+
+/* ── MANIFESTO ── */
+.manifesto-section {
+  display:flex; flex-direction:column;
+  gap: clamp(4px,1vh,10px); min-height:0; overflow:hidden;
+  animation: revealRight 1.4s cubic-bezier(.23,1,.32,1) 0.25s both;
+}
+.manifesto-heading {
+  font-family:'Playfair Display', serif; font-style:italic;
+  font-size: clamp(0.85rem,1.7vw,1.3rem);
+  color: var(--brown-mid); letter-spacing:0.04em; text-align:center;
+}
+.manifesto-body {
+  font-family:'IM Fell English', serif;
+  font-size: clamp(0.62rem,1.05vw,0.86rem);
+  color: var(--ink2); line-height:1.9;
+  text-align:justify; hyphens:auto; overflow:hidden; flex:1;
+}
+.manifesto-body p + p { margin-top:0.55em; }
+.drop-cap {
+  float:left;
+  font-family:'Playfair Display', serif; font-weight:900;
+  font-size: clamp(2.4rem,4.5vw,3.8rem);
+  line-height:0.72; color: var(--brown-warm);
+  margin: 0 5px -2px 0;
+  text-shadow: 1px 2px 0 rgba(255,255,255,0.4);
+}
+
+/* ── FOOTER ── */
+.footer {
+  display:flex; align-items:center; justify-content:center;
+  gap: clamp(10px,2.5vw,36px); flex-wrap:wrap;
+  animation: revealUp 1.4s cubic-bezier(.23,1,.32,1) 0.5s both;
+}
+.footer-stat { display:flex; flex-direction:column; align-items:center; gap:1px; }
+.footer-val {
+  font-family:'Playfair Display', serif; font-weight:700;
+  font-size: clamp(0.72rem,1.3vw,1.05rem);
+  color: var(--brown-deep); letter-spacing:0.04em;
+}
+.footer-key {
+  font-family:'Cormorant Garamond', serif; font-style:italic;
+  font-size: clamp(0.43rem,0.8vw,0.62rem);
+  color: var(--brown-pale); letter-spacing:0.28em; text-transform:uppercase;
+}
+.footer-sep { color:var(--brown-pale); font-family:'IM Fell English',serif; font-size:1.3rem; opacity:0.4; align-self:center; }
+
+/* ── MOTES ── */
+.mote {
+  position:fixed; border-radius:50%; pointer-events:none; z-index:2;
+  background: radial-gradient(circle, rgba(175,125,55,0.55), transparent 70%);
+}
+
+/* ── KEYFRAMES ── */
+@keyframes revealDown  { from{opacity:0;transform:translateY(-22px)} to{opacity:1;transform:translateY(0)} }
+@keyframes revealUp    { from{opacity:0;transform:translateY(22px)}  to{opacity:1;transform:translateY(0)} }
+@keyframes revealLeft  { from{opacity:0;transform:translateX(-28px)} to{opacity:1;transform:translateX(0)} }
+@keyframes revealRight { from{opacity:0;transform:translateX(28px)}  to{opacity:1;transform:translateX(0)} }
+
+/* ── RESPONSIVE ── */
+@media (max-width:720px) {
+  .middle { grid-template-columns:1fr; grid-template-rows:auto auto auto; gap:8px; }
+  .watch-wrap { width:clamp(130px,48vw,210px); height:clamp(130px,48vw,210px); margin:0 auto; }
+  .digit-grid { grid-template-columns:repeat(4,1fr); }
+  .digit-num  { font-size:clamp(1.3rem,5.5vw,2.8rem); }
+  .manifesto-body { font-size:clamp(0.58rem,2.2vw,0.82rem); }
+}
+@media (max-width:460px) {
+  .digit-grid { grid-template-columns:repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-paper"></div>
+<div class="bg-grain"></div>
+<div class="vignette"></div>
+
+<div class="stain" style="width:320px;height:320px;top:-100px;left:-80px;"></div>
+<div class="stain" style="width:260px;height:260px;bottom:-70px;right:-50px;"></div>
+<div class="stain" style="width:200px;height:200px;top:38%;left:55%;"></div>
+
+<div class="page-border" id="pageBorder"></div>
+<div class="page-border-inner"></div>
+<div class="ornament orn-tl">❧</div>
+<div class="ornament orn-tr">❧</div>
+<div class="ornament orn-bl">❧</div>
+<div class="ornament orn-br">❧</div>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-eyebrow">Est. XVIII April, MMXXVI</div>
+    <div class="header-title">The Billionaire's Chronicle</div>
+    <div class="header-subtitle">A gentleman's account of time, purpose &amp; ambition</div>
+  </header>
+
+  <div class="divider"><span class="divider-glyph">⸻ ✦ ⸻</span></div>
+
+  <!-- MIDDLE -->
+  <div class="middle">
+
+    <!-- LEFT: Elapsed Digital -->
+    <div class="elapsed-side">
+      <div class="elapsed-heading">Days of Reckoning</div>
+      <div class="digit-grid">
+        <div class="digit-block">
+          <div class="digit-num" id="d-days">000</div>
+          <div class="digit-label">Days</div>
+          <div class="digit-rule"></div>
+        </div>
+        <div class="digit-block">
+          <div class="digit-num" id="d-hours">00</div>
+          <div class="digit-label">Hours</div>
+          <div class="digit-rule"></div>
+        </div>
+        <div class="digit-block">
+          <div class="digit-num" id="d-mins">00</div>
+          <div class="digit-label">Minutes</div>
+          <div class="digit-rule"></div>
+        </div>
+        <div class="digit-block">
+          <div class="digit-num" id="d-secs">00</div>
+          <div class="digit-label">Seconds</div>
+          <div class="digit-rule"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER: Wristwatch -->
+    <div class="watch-center">
+      <div class="watch-wrap">
+        <div class="watch-bezel"></div>
+        <div class="watch-case"></div>
+        <div class="watch-dial">
+          <div class="watch-brand">Tempus Animus</div>
+          <div class="watch-digital" id="dialTime">12·00·00</div>
+          <svg class="watch-svg" viewBox="0 0 200 200" id="watchSvg">
+            <defs>
+              <filter id="handShadow">
+                <feDropShadow dx="0.6" dy="1.2" stdDeviation="1.2" flood-color="rgba(44,26,14,0.45)"/>
+              </filter>
+              <filter id="secShadow">
+                <feDropShadow dx="0.4" dy="0.8" stdDeviation="0.8" flood-color="rgba(44,26,14,0.3)"/>
+              </filter>
+            </defs>
+            <g id="watchTicks"></g>
+            <g id="watchRomans"></g>
+            <!-- Hour hand -->
+            <line id="wHour" x1="100" y1="100" x2="100" y2="60"
+              stroke="#2c1a0e" stroke-width="4.5" stroke-linecap="round" filter="url(#handShadow)"/>
+            <!-- Minute hand -->
+            <line id="wMin"  x1="100" y1="100" x2="100" y2="44"
+              stroke="#3d2010" stroke-width="3" stroke-linecap="round" filter="url(#handShadow)"/>
+            <!-- Second hand + tail -->
+            <line id="wSec"     x1="100" y1="100" x2="100" y2="38"
+              stroke="#8b2500" stroke-width="1.3" stroke-linecap="round" filter="url(#secShadow)"/>
+            <line id="wSecTail" x1="100" y1="100" x2="100" y2="112"
+              stroke="#8b2500" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Small circle near tail end -->
+            <circle id="wSecBall" cx="100" cy="112" r="3" fill="#8b2500"/>
+          </svg>
+        </div>
+        <div class="watch-crown"></div>
+        <div class="watch-jewel"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Manifesto -->
+    <div class="manifesto-section">
+      <div class="manifesto-heading">I Shall Become a Billionaire</div>
+      <div class="manifesto-body">
+        <p><span class="drop-cap">I</span> shall become a billionaire — not by accident, not by fortune's idle whim, but by the unbreakable discipline of a man who has looked upon Time itself and refused to squander a single grain of it.</p>
+        <p>Every second that sweeps across this dial is a coin placed into the vault of destiny. Wealth is not conjured; it is forged, hour by patient hour, in the furnace of relentless endeavour and unwavering vision. The clock does not pause for doubt, and neither shall I.</p>
+        <p>The great men of history who built empires from nothing understood one sovereign truth: <em>time, once spent, never returns.</em> This chronicle marks the precise moment I swore my oath upon that truth — and set my course immovably forward.</p>
+        <p>I will rise. I will build. I will endure. And when the final ledger of my years is drawn, let it read: <em>he did not merely exist — he conquered.</em></p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="divider"><span class="divider-glyph">⸻ ✦ ⸻</span></div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-stat">
+      <div class="footer-val" id="ft-secs">0</div>
+      <div class="footer-key">Seconds Elapsed</div>
+    </div>
+    <div class="footer-sep">·</div>
+    <div class="footer-stat">
+      <div class="footer-val" id="ft-week">I</div>
+      <div class="footer-key">Week of Journey</div>
+    </div>
+    <div class="footer-sep">·</div>
+    <div class="footer-stat">
+      <div class="footer-val" id="ft-year">0.000%</div>
+      <div class="footer-key">Year Elapsed</div>
+    </div>
+    <div class="footer-sep">·</div>
+    <div class="footer-stat">
+      <div class="footer-val">18 April 2026</div>
+      <div class="footer-key">Commencement</div>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+// ── START TIME: 18 April 2026 ──
+const START = new Date(2026, 3, 18, 0, 0, 0);
+
+// ── ROMAN NUMERAL CONVERTER ──
+const ROMAN_MAP = ['','I','II','III','IV','V','VI','VII','VIII','IX','X',
+  'XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX',
+  'XXI','XXII','XXIII','XXIV','XXV','XXVI','XXVII','XXVIII','XXIX','XXX',
+  'XXXI','XXXII','XXXIII','XXXIV','XXXV','XXXVI','XXXVII','XXXVIII','XXXIX','XL',
+  'XLI','XLII','XLIII','XLIV','XLV','XLVI','XLVII','XLVIII','XLIX','L',
+  'LI','LII','LIII','LIV','LV','LVI','LVII','LVIII','LIX','LX'];
+function toRoman(n){ return ROMAN_MAP[n] || String(n); }
+
+// ── WATCH FACE: TICKS + ROMAN NUMERALS ──
+(function(){
+  const R = 92, cx = 100, cy = 100;
+  const tG = document.getElementById('watchTicks');
+  const rG = document.getElementById('watchRomans');
+  const romanNums = ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+
+  for(let i=0;i<60;i++){
+    const a = (i/60)*2*Math.PI - Math.PI/2;
+    const isH = i%5===0; const isQ = i%15===0;
+    const r1 = isQ ? R-16 : isH ? R-12 : R-5;
+    const ln = document.createElementNS('http://www.w3.org/2000/svg','line');
+    ln.setAttribute('x1', cx + r1*Math.cos(a));   ln.setAttribute('y1', cy + r1*Math.sin(a));
+    ln.setAttribute('x2', cx + R*Math.cos(a));     ln.setAttribute('y2', cy + R*Math.sin(a));
+    ln.setAttribute('stroke', isH ? 'rgba(92,51,23,0.72)' : 'rgba(92,51,23,0.28)');
+    ln.setAttribute('stroke-width', isQ ? '2.5' : isH ? '1.8' : '0.7');
+    tG.appendChild(ln);
+  }
+  for(let i=0;i<12;i++){
+    const a = (i/12)*2*Math.PI - Math.PI/2;
+    const nr = R - 24;
+    const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x', cx + nr*Math.cos(a));
+    t.setAttribute('y', cy + nr*Math.sin(a));
+    t.setAttribute('text-anchor','middle');
+    t.setAttribute('dominant-baseline','middle');
+    t.setAttribute('fill','rgba(92,51,23,0.72)');
+    t.setAttribute('font-size', (i===0||i===3||i===6||i===9) ? '7.5' : '5.8');
+    t.setAttribute('font-family','Playfair Display,serif');
+    t.setAttribute('font-weight','700');
+    t.textContent = romanNums[i];
+    rG.appendChild(t);
+  }
+})();
+
+// ── HAND REFS ──
+const wHour    = document.getElementById('wHour');
+const wMin     = document.getElementById('wMin');
+const wSec     = document.getElementById('wSec');
+const wSecTail = document.getElementById('wSecTail');
+const wSecBall = document.getElementById('wSecBall');
+
+function setHand(el, angleDeg, cx, cy, tipY) {
+  const rad = (angleDeg - 90) * Math.PI / 180;
+  const len = Math.abs(tipY - cy);
+  el.setAttribute('x2', cx + len*Math.cos(rad));
+  el.setAttribute('y2', cy + len*Math.sin(rad));
+}
+function setSecHand(angleDeg) {
+  const rad = (angleDeg - 90) * Math.PI / 180;
+  const rTip = Math.abs(38 - 100);
+  const rTail = Math.abs(112 - 100);
+  wSec.setAttribute('x2', 100 + rTip*Math.cos(rad));
+  wSec.setAttribute('y2', 100 + rTip*Math.sin(rad));
+  const radTail = rad + Math.PI;
+  const tx = 100 + rTail*Math.cos(radTail);
+  const ty = 100 + rTail*Math.sin(radTail);
+  wSecTail.setAttribute('x2', tx); wSecTail.setAttribute('y2', ty);
+  wSecBall.setAttribute('cx', tx); wSecBall.setAttribute('cy', ty);
+}
+
+const pad = n => String(n).padStart(2,'0');
+let prevSec = -1;
+
+function tick() {
+  const now = new Date();
+  const h=now.getHours()%12, m=now.getMinutes(), s=now.getSeconds(), ms=now.getMilliseconds();
+  setHand(wHour, (h+m/60)*30,      100, 100, 60);
+  setHand(wMin,  (m+s/60)*6,       100, 100, 44);
+  setSecHand((s+ms/1000)*6);
+
+  document.getElementById('dialTime').textContent =
+    `${pad(now.getHours())}·${pad(m)}·${pad(s)}`;
+
+  // Elapsed since start
+  const diff = Math.max(0, now - START);
+  const total = Math.floor(diff/1000);
+  const days  = Math.floor(total/86400);
+  const hours = Math.floor((total%86400)/3600);
+  const mins  = Math.floor((total%3600)/60);
+  const secs  = total%60;
+
+  document.getElementById('d-days').textContent  = String(days).padStart(3,'0');
+  document.getElementById('d-hours').textContent = pad(hours);
+  document.getElementById('d-mins').textContent  = pad(mins);
+  document.getElementById('d-secs').textContent  = pad(secs);
+
+  if(secs !== prevSec) {
+    prevSec = secs;
+    const flash = (id) => {
+      const el = document.getElementById(id);
+      el.classList.add('flash');
+      setTimeout(() => el.classList.remove('flash'), 260);
+    };
+    flash('d-secs');
+    if(secs===0) flash('d-mins');
+    if(secs===0&&mins===0) flash('d-hours');
+    if(secs===0&&mins===0&&hours===0) flash('d-days');
+  }
+
+  document.getElementById('ft-secs').textContent = total.toLocaleString();
+  document.getElementById('ft-week').textContent = toRoman(Math.floor(days/7)+1);
+  const yS=new Date(now.getFullYear(),0,1), yE=new Date(now.getFullYear()+1,0,1);
+  document.getElementById('ft-year').textContent = ((now-yS)/(yE-yS)*100).toFixed(3)+'%';
+}
+setInterval(tick, 50);
+tick();
+
+// ── FLOATING DUST MOTES ──
+for(let i=0;i<16;i++){
+  const d = document.createElement('div');
+  d.className='mote';
+  const sz = Math.random()*5+1.5;
+  const dur = 14+Math.random()*18, delay=Math.random()*14;
+  const tx=(Math.random()-.5)*130, ty=(Math.random()-.5)*130;
+  const s=document.createElement('style');
+  s.textContent=`@keyframes m${i}{
+    0%{transform:translate(0,0)scale(1);opacity:${.12+Math.random()*.2}}
+    50%{opacity:${.04+Math.random()*.1}}
+    100%{transform:translate(${tx}px,${ty}px)scale(${.2+Math.random()*.8});opacity:0}
+  }`;
+  document.head.appendChild(s);
+  d.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}vw;top:${Math.random()*100}vh;animation:m${i} ${dur}s ${delay}s ease-in-out infinite alternate;`;
+  document.body.appendChild(d);
+}
+
+// ── SUBTLE PARALLAX ──
+document.addEventListener('mousemove',e=>{
+  const mx=(e.clientX/window.innerWidth-.5)*10;
+  const my=(e.clientY/window.innerHeight-.5)*10;
+  document.getElementById('pageBorder').style.transform=`translate(${mx*.25}px,${my*.25}px)`;
+});
+</script>
+</body>
+</html>
